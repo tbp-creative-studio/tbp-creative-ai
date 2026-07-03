@@ -5,7 +5,6 @@ export default async function handler(req, res) {
 
   const { message } = req.body;
 
-  // Custom answer
   if (message.includes("কে তৈরি করেছে")) {
     return res.status(200).json({
       reply: "আমাকে তৈরি করেছে Ashraful Islam Jibon."
@@ -17,26 +16,29 @@ export default async function handler(req, res) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`
+        "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`,
       },
       body: JSON.stringify({
         model: "gpt-4o-mini",
         messages: [
-          { role: "system", content: "You are TBP Creative AI." },
           { role: "user", content: message }
-        ]
-      })
+        ],
+      }),
     });
 
     const data = await response.json();
 
+    if (!response.ok) {
+      return res.status(500).json({ reply: "OpenAI API Error" });
+    }
+
     res.status(200).json({
-      reply: data.choices[0].message.content
+      reply: data.choices[0].message.content,
     });
 
   } catch (error) {
     res.status(500).json({
-      reply: "Error connecting to AI."
+      reply: "Server Error",
     });
   }
 }
